@@ -1,0 +1,14 @@
+<view class="page-pad">
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}</view>
+  <view class="card" wx:for="{{list}}" wx:key="platform">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.platform || item.name}}</view>
+        <view class="row-sub">花费 ¥{{item.cost || 0}} · 线索 {{item.leads || item.lead_count || 0}} · 成交 {{item.deals || item.deal_count || 0}} · 金额 ¥{{item.amount || item.deal_amount || 0}}</view>
+      </view>
+      <text class="tag tag-blue">ROI {{item.roi || '-'}}</text>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!list.length && !error}}">暂无对比数据</view>
+</view>

@@ -40,7 +40,7 @@ App({
         header['Cookie'] = 'finops_access=' + token
       }
       wx.request({
-        url: BASE_URL + path,
+        url: this.globalData.baseUrl + path,
         method,
         data,
         header,
@@ -58,6 +58,15 @@ App({
             wx.removeStorageSync('user')
             this.globalData.token = ''
             this.globalData.user = null
+            // 401 统一跳回登录页（防抖：并发多请求只跳一次）
+            if (!this._redirecting) {
+              this._redirecting = true
+              wx.showToast({ title: '登录已过期，请重新登录', icon: 'none' })
+              setTimeout(() => {
+                this._redirecting = false
+                wx.reLaunch({ url: '/pages/login/login' })
+              }, 800)
+            }
             reject(new Error('登录已过期（接口 401，请重新登录）'))
             return
           }

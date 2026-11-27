@@ -1,0 +1,38 @@
+<view class="page-pad">
+  <view class="seg">
+    <view class="seg-item {{code===item.code?'seg-on':''}}" wx:for="{{depts}}" wx:key="code" bindtap="pick" data-c="{{item.code}}">{{item.name}}</view>
+  </view>
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}（可能无权查看其他部门）</view>
+  <block wx:if="{{d}}">
+    <view class="card">
+      <view class="stat-grid">
+        <view class="stat"><view class="stat-in" style="background:var(--g-blue)"><view class="stat-label">在编人数</view><view class="stat-num">{{d.staff_count || 0}}</view></view></view>
+        <view class="stat"><view class="stat-in" style="background:var(--g-pink)"><view class="stat-label">业绩(元)</view><view class="stat-num">{{d.amount || d.cost || 0}}</view></view></view>
+        <view class="stat"><view class="stat-in" style="background:var(--g-green)"><view class="stat-label">订单/成交</view><view class="stat-num">{{d.orders || d.deals || 0}}</view></view></view>
+        <view class="stat"><view class="stat-in" style="background:var(--g-orange)"><view class="stat-label">线索/客户</view><view class="stat-num">{{d.lead_total || d.leads || d.client_total || 0}}</view></view></view>
+      </view>
+      <view class="bd">
+        <view class="bd-col" wx:if="{{d.calls !== undefined}}"><text class="bd-k">外呼</text><text class="bd-v">{{d.calls}}</text></view>
+        <view class="bd-col" wx:if="{{d.connected !== undefined}}"><text class="bd-k">接通</text><text class="bd-v">{{d.connected}}</text></view>
+        <view class="bd-col" wx:if="{{d.lead_dealt !== undefined}}"><text class="bd-k">成交线索</text><text class="bd-v">{{d.lead_dealt}}</text></view>
+        <view class="bd-col" wx:if="{{d.task_total !== undefined}}"><text class="bd-k">做账任务</text><text class="bd-v">{{d.task_total}}</text></view>
+        <view class="bd-col" wx:if="{{d.task_done !== undefined}}"><text class="bd-k">已完成</text><text class="bd-v">{{d.task_done}}</text></view>
+        <view class="bd-col" wx:if="{{d.overdue !== undefined}}"><text class="bd-k">逾期</text><text class="bd-v">{{d.overdue}}</text></view>
+        <view class="bd-col" wx:if="{{d.cpl !== undefined}}"><text class="bd-k">CPL</text><text class="bd-v">{{d.cpl}}</text></view>
+        <view class="bd-col" wx:if="{{d.roi !== undefined}}"><text class="bd-k">ROI</text><text class="bd-v">{{d.roi}}</text></view>
+      </view>
+    </view>
+    <view class="section-title"><text class="bar"></text>成员业绩</view>
+    <view class="card" wx:for="{{members}}" wx:key="user_id">
+      <view class="row" style="border:none">
+        <view class="row-main">
+          <view class="row-title">{{item.name || item.display_name}}</view>
+          <view class="row-sub">业绩 ¥{{item.amount || 0}} · 单数 {{item.orders || 0}}</view>
+        </view>
+        <text class="tag">{{item.completion || 0}}%</text>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{!members.length}}">暂无成员数据</view>
+  </block>
+</view>

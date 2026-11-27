@@ -1,0 +1,15 @@
+<view class="page-pad">
+  <view class="errbox" wx:if="{{error}}">{{error}}</view>
+  <view class="metabar" wx:if="{{demo}}">⚠️ 当前处于演示模式，第三方接口使用模拟数据</view>
+  <view class="card" wx:for="{{items}}" wx:key="key">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.name}}</view>
+        <view class="row-sub">密钥：{{item.masked || '未配置'}}（{{item.key}}）</view>
+      </view>
+      <text class="tag {{item.configured ? 'tag-green' : 'tag-gray'}}">{{item.configured ? '已配置' : '未配置'}}</text>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!items.length && !error}}">暂无配置项</view>
+  <view class="row-sub" style="margin-top:20rpx;text-align:center">密钥修改请在网页端「第三方API配置」操作，小程序端仅查看</view>
+</view>

@@ -1,0 +1,15 @@
+<view class="page-pad">
+  <view class="field"><input class="input" placeholder="输入账号/品类关键词，回车搜索" value="{{kw}}" bindinput="onInput" bindconfirm="search" confirm-type="search" /></view>
+  <button class="btn btn-pink btn-block" disabled="{{loading}}" bindtap="search">{{loading ? '搜索中…' : '搜索对标账号'}}</button>
+  <view class="errbox" wx:if="{{error}}">搜索失败：{{error}}</view>
+  <view class="card" wx:for="{{list}}" wx:key="index">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.name || item.nickname || item.account}}</view>
+        <view class="row-sub">{{item.platform || ''}} {{item.followers || item.fans || ''}} {{item.category || item.desc || ''}}</view>
+      </view>
+      <text class="tag tag-blue" wx:if="{{item.platform}}">{{item.platform}}</text>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!list.length && searched && !loading && !error}}">未找到对标账号</view>
+</view>

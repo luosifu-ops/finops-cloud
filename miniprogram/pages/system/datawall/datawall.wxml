@@ -1,0 +1,21 @@
+<view class="page-pad">
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}</view>
+  <view class="card" wx:for="{{blocks}}" wx:key="code">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.name}}</view>
+        <view class="row-sub">部门业绩合计 ¥{{item.total || 0}}</view>
+      </view>
+      <text class="tag tag-blue">{{item.can_view ? '可见' : '受限'}}</text>
+    </view>
+    <block wx:if="{{item.members && item.can_view}}">
+      <view class="row" wx:for="{{item.members}}" wx:for-item="m" wx:key="user_id">
+        <view class="row-main"><view class="row-title" style="font-size:26rpx">{{m.name}}</view>
+        <view class="row-sub">¥{{m.amount || 0}} · {{m.orders || 0}} 单</view></view>
+      </view>
+    </block>
+    <view class="row-sub" wx:if="{{item.summary}}" style="margin-top:12rpx">{{item.summary}}</view>
+  </view>
+  <view class="empty" wx:if="{{!blocks.length && !error}}">暂无数据</view>
+</view>

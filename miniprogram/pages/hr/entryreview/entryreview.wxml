@@ -1,0 +1,20 @@
+<view class="page-pad">
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}</view>
+  <view class="card" wx:for="{{list}}" wx:key="id">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.applicant_name || item.name || '#' + item.id}}</view>
+        <view class="row-sub">电话 {{item.phone || '-'}} · 申请部门 {{item.department_name || item.proposed_department || '-'}} · 岗位 {{item.position_name || item.proposed_position || '-'}}</view>
+        <view class="row-sub" wx:if="{{item.status_label}}">状态：{{item.status_label}}</view>
+      </view>
+      <block wx:if="{{item.status === 'PENDING' || onlyPending}}">
+        <view style="display:flex;flex-direction:column;gap:12rpx">
+          <button class="btn btn-green" style="padding:10rpx 30rpx;font-size:26rpx" bindtap="act" data-id="{{item.id}}" data-act="approve">通过</button>
+          <button class="btn btn-ghost" style="padding:10rpx 30rpx;font-size:26rpx" bindtap="act" data-id="{{item.id}}" data-act="reject">驳回</button>
+        </view>
+      </block>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!list.length && !error}}">暂无入职申请</view>
+</view>

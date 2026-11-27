@@ -1,0 +1,25 @@
+<view class="page-pad">
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}</view>
+  <view class="section-title"><text class="bar"></text>选择套餐</view>
+  <view class="card" wx:for="{{plans}}" wx:key="id" bindtap="buy" data-id="{{item.id}}">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.name}}</view>
+        <view class="row-sub">月费 ¥{{item.price_monthly || 0}} · 年费 ¥{{item.price_yearly || 0}}</view>
+      </view>
+      <text class="tag tag-orange">立即订阅</text>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!plans.length && !error}}">暂无可购套餐</view>
+  <view class="section-title"><text class="bar"></text>我的订阅</view>
+  <view class="card" wx:for="{{subs}}" wx:key="id">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.plan_name || '订阅 #' + item.id}}</view>
+        <view class="row-sub">{{item.start_date || ''}} ~ {{item.end_date || ''}}</view>
+      </view>
+      <text class="tag {{item.status === 'ACTIVE' ? 'tag-green' : 'tag-gray'}}">{{item.status_display || item.status || ''}}</text>
+    </view>
+  </view>
+</view>

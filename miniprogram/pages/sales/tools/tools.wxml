@@ -1,0 +1,9 @@
+<view class="page-pad">
+  <view class="section-title"><text class="bar"></text>获客工具箱</view>
+  <view class="card" wx:for="{{tools}}" wx:key="label" bindtap="go" data-url="{{item.url}}">
+    <view class="badge-row">
+      <view class="icon-badge" style="background:{{item.grad}}">{{item.icon}}</view>
+      <view class="badge-text"><view class="t">{{item.label}}</view><view class="s">{{item.desc}}</view></view>
+    </view>
+  </view>
+</view>

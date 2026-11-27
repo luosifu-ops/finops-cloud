@@ -1,0 +1,14 @@
+<view class="page-pad">
+  <view class="card">
+    <view class="section-title"><text class="bar"></text>投放数据录入</view>
+    <view class="field"><view class="field-label">日期</view><picker mode="date" bindchange="onDate"><view class="input">{{form.date || '选择日期'}}</view></picker></view>
+    <view class="field"><view class="field-label">平台</view><picker bindchange="onPick" range="{{platforms}}" range-key="name"><view class="input">{{pIndex >= 0 ? platforms[pIndex].name : '选择平台'}}</view></picker></view>
+    <view class="field"><view class="field-label">账户</view><input class="input" value="{{form.account}}" bindinput="onInput" data-k="account" placeholder="账户名（选填）" /></view>
+    <view class="field"><view class="field-label">花费</view><input class="input" type="digit" value="{{form.cost}}" bindinput="onInput" data-k="cost" placeholder="当日花费" /></view>
+    <view class="field"><view class="field-label">线索数</view><input class="input" type="number" value="{{form.lead_count}}" bindinput="onInput" data-k="lead_count" placeholder="线索量" /></view>
+    <view class="field"><view class="field-label">有效线索</view><input class="input" type="number" value="{{form.valid_lead}}" bindinput="onInput" data-k="valid_lead" placeholder="有效线索" /></view>
+    <view class="field"><view class="field-label">成交单数</view><input class="input" type="number" value="{{form.deal_count}}" bindinput="onInput" data-k="deal_count" placeholder="成交单数" /></view>
+    <view class="field"><view class="field-label">成交金额</view><input class="input" type="digit" value="{{form.deal_amount}}" bindinput="onInput" data-k="deal_amount" placeholder="成交金额" /></view>
+    <button class="btn btn-pink btn-block" disabled="{{saving}}" bindtap="save">{{saving ? '提交中…' : '提交录入'}}</button>
+  </view>
+</view>

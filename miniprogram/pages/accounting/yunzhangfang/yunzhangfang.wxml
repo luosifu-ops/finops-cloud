@@ -1,0 +1,16 @@
+<view class="page-pad">
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}（云账房凭证可能未配置）</view>
+  <block wx:if="{{d}}">
+    <view class="card">
+      <view class="section-title"><text class="bar"></text>云账房总览</view>
+      <view class="row" wx:for="{{d}}" wx:key="index" wx:for-item="kv">
+        <view class="row-main"><view class="row-title">{{kv.label || kv.name || kv.key}}</view>
+        <view class="row-sub">{{kv.value !== undefined ? kv.value : (kv.count !== undefined ? kv.count : '')}}</view></view>
+      </view>
+    </view>
+  </block>
+  <view class="card" wx:if="{{raw}}">
+    <view class="row-sub" style="word-break:break-all;white-space:pre-wrap">{{raw}}</view>
+  </view>
+</view>

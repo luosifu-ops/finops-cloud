@@ -1,0 +1,18 @@
+<view class="page-pad">
+  <view class="errbox" wx:if="{{error}}">{{error}}</view>
+  <view class="card">
+    <view class="row"><view class="row-main"><view class="row-title">钉钉集成状态</view>
+    <view class="row-sub">{{status.configured ? '已配置凭证（' + (status.app_key_masked || '') + '）' : '未配置，请在服务器环境变量配置 DINGTALK 凭证'}}</view></view>
+    <text class="tag {{status.configured ? 'tag-green' : 'tag-gray'}}">{{status.configured ? '已配置' : '未配置'}}</text></view>
+  </view>
+  <view class="card">
+    <view class="section-title"><text class="bar"></text>同步组织架构</view>
+    <view class="row-sub" style="margin:14rpx 0">一键同步钉钉通讯录（部门 + 成员）到系统组织架构。先预演确认，再正式执行。</view>
+    <button class="btn btn-blue btn-block" disabled="{{syncing}}" bindtap="sync" data-dry="1" style="margin-bottom:20rpx">{{syncing ? '处理中…' : '① 预演（不写库）'}}</button>
+    <button class="btn btn-pink btn-block" disabled="{{syncing}}" bindtap="sync" data-dry="0">② 正式同步</button>
+  </view>
+  <view class="card" wx:if="{{result}}">
+    <view class="section-title"><text class="bar"></text>同步结果</view>
+    <view class="row-sub" style="word-break:break-all;white-space:pre-wrap">{{result}}</view>
+  </view>
+</view>

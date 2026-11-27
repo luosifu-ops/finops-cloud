@@ -1,0 +1,22 @@
+<view class="page-pad">
+  <view class="card">
+    <view class="section-title"><text class="bar"></text>提交合作咨询</view>
+    <view class="field"><view class="field-label">姓名 *</view><input class="input" value="{{form.name}}" bindinput="onInput" data-k="name" placeholder="您的姓名" /></view>
+    <view class="field"><view class="field-label">电话 *</view><input class="input" type="number" value="{{form.phone}}" bindinput="onInput" data-k="phone" placeholder="联系电话" /></view>
+    <view class="field"><view class="field-label">公司</view><input class="input" value="{{form.company}}" bindinput="onInput" data-k="company" placeholder="公司名称（选填）" /></view>
+    <view class="field"><view class="field-label">城市</view><input class="input" value="{{form.city}}" bindinput="onInput" data-k="city" placeholder="所在城市（选填）" /></view>
+    <view class="field"><view class="field-label">咨询内容</view><textarea class="input" value="{{form.message}}" bindinput="onInput" data-k="message" placeholder="想了解的合作内容"></textarea></view>
+    <button class="btn btn-pink btn-block" disabled="{{saving}}" bindtap="submit">{{saving ? '提交中…' : '提交咨询'}}</button>
+  </view>
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">{{error}}</view>
+  <view class="section-title"><text class="bar"></text>最新咨询</view>
+  <view class="card" wx:for="{{list}}" wx:key="id">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.name || '#' + item.id}}</view>
+        <view class="row-sub">{{item.company || ''}} {{item.city || ''}} · {{item.message || ''}}</view>
+      </view>
+    </view>
+  </view>
+</view>

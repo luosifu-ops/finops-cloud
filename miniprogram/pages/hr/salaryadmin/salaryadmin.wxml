@@ -1,0 +1,15 @@
+<view class="page-pad">
+  <view class="field"><picker mode="date" fields="month" bindchange="onMonth"><view class="input">选择月份：{{month || '全部月份'}}</view></picker></view>
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}</view>
+  <view class="card" wx:for="{{list}}" wx:key="id">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.user_name || item.employee_name || '#' + item.id}}</view>
+        <view class="row-sub">月份 {{item.month || '-'}} · 应发 ¥{{item.gross || item.total_payable || 0}} · 实发 ¥{{item.net || item.total_paid || 0}}</view>
+      </view>
+      <text class="tag">{{item.status_name || item.status || ''}}</text>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!list.length && !error}}">暂无工资数据</view>
+</view>

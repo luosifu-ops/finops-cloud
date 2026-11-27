@@ -35,9 +35,11 @@ Page({
   start() {
     app.request('/onboarding/exams/' + this.data.id + '/start/', 'POST', {})
       .then(d => {
-        const data = d && d.data ? d.data : {}
+        // 兼容信封剥离后的 {questions,record_id} 与外层 {data:{...}} 两种形态，避免双层解包取空
+        const data = (d && d.data && d.data.questions) ? d.data : (d || {})
         const qs = (data.questions || []).map(q => ({ id: q.id, stem: q.stem, options: normalizeOptions(q.options) }))
         this.setData({ phase: 'doing', record_id: data.record_id, questions: qs, answers: {} })
+        if (!qs.length) wx.showToast({ title: '题目为空，请联系管理员', icon: 'none' })
       })
       .catch(() => {})
   },
@@ -55,7 +57,7 @@ Page({
     })
     app.request('/onboarding/exams/' + this.data.id + '/submit/', 'POST', { record_id: this.data.record_id, answers })
       .then(d => {
-        const data = d && d.data ? d.data : {}
+        const data = (d && d.data && (d.data.score !== undefined || d.data.passed !== undefined)) ? d.data : (d || {})
         this.setData({ phase: 'result', result: { score: data.score || 0, passed: !!data.passed } })
       })
       .catch(() => {})

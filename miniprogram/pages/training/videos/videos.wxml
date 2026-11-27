@@ -1,0 +1,15 @@
+<view class="page-pad">
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}</view>
+  <view class="card" wx:for="{{list}}" wx:key="id" bindtap="play" data-id="{{item.id}}">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.title}}</view>
+        <view class="row-sub">{{item.desc || ''}}</view>
+        <view class="row-sub">分类：{{item.category || '-'}} · 时长 {{item.duration || '-'}}</view>
+      </view>
+      <text class="tag tag-blue">▶ 播放</text>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!list.length && !error}}">暂无课程</view>
+</view>

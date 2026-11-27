@@ -1,0 +1,17 @@
+<view style="background:#000">
+  <video
+    wx:if="{{src}}"
+    src="{{src}}"
+    controls
+    autoplay="{{false}}"
+    style="width:100%;height:420rpx"
+    binderror="onError"
+  ></video>
+  <view class="empty" wx:if="{{!src}}" style="color:#ccc">暂无视频源</view>
+</view>
+<view class="page-pad">
+  <view class="card">
+    <view class="row-title">{{title}}</view>
+    <view class="row-sub" style="margin-top:12rpx">提示：视频来自服务器课程库，可在「视频学习」页选择其他课程。</view>
+  </view>
+</view>

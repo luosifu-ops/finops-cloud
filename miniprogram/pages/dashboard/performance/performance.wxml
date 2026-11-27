@@ -1,0 +1,33 @@
+<view class="page-pad">
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}（业绩核算仅主管及以上可见）</view>
+  <block wx:if="{{perf.month !== undefined}}">
+    <view class="card">
+      <view class="stat-grid">
+        <view class="stat"><view class="stat-in" style="background:var(--g-pink)"><view class="stat-label">签约金额</view><view class="stat-num">{{perf.signed_amount || 0}}</view></view></view>
+        <view class="stat"><view class="stat-in" style="background:var(--g-green)"><view class="stat-label">已回款</view><view class="stat-num">{{perf.received_amount || 0}}</view></view></view>
+        <view class="stat"><view class="stat-in" style="background:var(--g-blue)"><view class="stat-label">合同数</view><view class="stat-num">{{perf.contract_count || 0}}</view></view></view>
+        <view class="stat"><view class="stat-in" style="background:var(--g-orange)"><view class="stat-label">公司目标</view><view class="stat-num">{{perf.company_target || 0}}</view></view></view>
+      </view>
+    </view>
+    <view class="section-title"><text class="bar"></text>各部门业绩</view>
+    <view class="card" wx:for="{{perf.departments || []}}" wx:key="code">
+      <view class="row" style="border:none">
+        <view class="row-main">
+          <view class="row-title">{{item.name}}</view>
+          <view class="row-sub">签约 ¥{{item.signed || item.amount || 0}} · 回款 ¥{{item.received || 0}}</view>
+        </view>
+        <text class="tag {{item.completion >= 100 ? 'tag-green' : 'tag-orange'}}">完成率 {{item.completion || 0}}%</text>
+      </view>
+    </view>
+    <view class="section-title"><text class="bar"></text>近6个月趋势</view>
+    <view class="card">
+      <view class="row" wx:for="{{trend}}" wx:key="month">
+        <view class="row-main"><view class="row-title">{{item.month}}</view>
+        <view class="row-sub">签约 ¥{{item.amount}} · 投放 ¥{{item.ad_cost}}</view></view>
+        <text class="tag">{{item.orders}} 单</text>
+      </view>
+      <view class="empty" wx:if="{{!trend.length}}">暂无趋势数据</view>
+    </view>
+  </block>
+</view>

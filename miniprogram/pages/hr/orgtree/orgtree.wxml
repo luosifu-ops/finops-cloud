@@ -1,0 +1,13 @@
+<view class="page-pad">
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}</view>
+  <view class="card" wx:for="{{list}}" wx:key="id">
+    <view class="row" style="border:none;padding-left:{{item.depth * 40}}rpx">
+      <view class="row-main">
+        <view class="row-title">{{item.depth > 0 ? '└ ' : ''}}{{item.name}}</view>
+        <view class="row-sub">编码 {{item.code || '-'}} · 负责人 {{item.leader_name || '-'}} · 人数 {{item.member_count || 0}}</view>
+      </view>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!list.length && !error}}">暂无部门</view>
+</view>

@@ -1,0 +1,16 @@
+<view class="page-pad">
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}</view>
+  <view class="card" wx:for="{{resources}}" wx:key="id">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.name}}</view>
+        <view class="row-sub">{{item.provider_label || ''}} · {{item.resource_type_label || ''}} · {{item.region || ''}}</view>
+        <view class="row-sub">容量 {{item.capacity_gb || 0}} / {{item.capacity_max_gb || '-'}} GB</view>
+      </view>
+      <text class="tag {{item.last_check_ok ? 'tag-green' : 'tag-orange'}}">{{item.last_check_ok ? '正常' : '待检测'}}</text>
+    </view>
+    <view class="row-sub" wx:if="{{item.last_check_msg}}" style="margin-top:10rpx">{{item.last_check_msg}}</view>
+  </view>
+  <view class="empty" wx:if="{{!resources.length && !error}}">暂无云资源配置</view>
+</view>

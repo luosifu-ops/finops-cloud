@@ -1,0 +1,17 @@
+<view class="page-pad">
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}（下拉刷新重试）</view>
+  <block wx:for="{{groups}}" wx:key="key" wx:for-item="g">
+    <view class="section-title"><text class="bar"></text>{{g.label}}（{{g.items.length}}）</view>
+    <view class="card" wx:for="{{g.items}}" wx:key="id">
+      <view class="row" style="border:none">
+        <view class="row-main">
+          <view class="row-title">{{item.client}}</view>
+          <view class="row-sub">属期 {{item.period || item.year || '-'}} · 截止 {{item.deadline || item.service_end || '-'}}</view>
+        </view>
+        <text class="tag tag-orange">待办</text>
+      </view>
+    </view>
+  </block>
+  <view class="empty" wx:if="{{!groups.length && !error}}">全部事项正常，无到期提醒 🎉</view>
+</view>

@@ -1,0 +1,14 @@
+<view class="page-pad">
+  <view class="card">
+    <view class="section-title"><text class="bar"></text>我的账号</view>
+    <view class="row"><view class="row-main"><view class="row-title">{{me.display_name || me.username || '-'}}</view>
+    <view class="row-sub">{{me.department_name || ''}} {{me.position_name || ''}} · {{me.phone || ''}}</view></view>
+    <text class="tag tag-blue">{{me.role_label || me.role || ''}}</text></view>
+  </view>
+  <view class="card">
+    <view class="section-title"><text class="bar"></text>修改密码</view>
+    <view class="field"><view class="field-label">原密码</view><input class="input" password value="{{form.old_password}}" bindinput="onInput" data-k="old_password" placeholder="当前密码" /></view>
+    <view class="field"><view class="field-label">新密码</view><input class="input" password value="{{form.new_password}}" bindinput="onInput" data-k="new_password" placeholder="至少 6 位" /></view>
+    <button class="btn btn-pink btn-block" disabled="{{saving}}" bindtap="save">{{saving ? '提交中…' : '修改密码'}}</button>
+  </view>
+</view>

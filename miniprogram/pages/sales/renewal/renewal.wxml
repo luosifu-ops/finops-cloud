@@ -1,0 +1,31 @@
+<view class="page-pad">
+  <view class="seg">
+    <view class="seg-item {{days===7?'seg-on':''}}" bindtap="setDays" data-d="7">7天</view>
+    <view class="seg-item {{days===30?'seg-on':''}}" bindtap="setDays" data-d="30">30天</view>
+    <view class="seg-item {{days===60?'seg-on':''}}" bindtap="setDays" data-d="60">60天</view>
+  </view>
+  <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}（下拉刷新重试）</view>
+  <view class="section-title"><text class="bar"></text>客户合同到期（{{sales.length}}）</view>
+  <view class="card" wx:for="{{sales}}" wx:key="id" bindtap="call" data-phone="{{item.phone}}">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.name || item.customer_name || item.title}}</view>
+        <view class="row-sub">到期：{{item.expire_at || item.end_date || '-'}}</view>
+      </view>
+      <text class="tag tag-orange">合同</text>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!sales.length}}">暂无到期合同客户</view>
+  <view class="section-title"><text class="bar"></text>代账服务到期（{{clients.length}}）</view>
+  <view class="card" wx:for="{{clients}}" wx:key="id" bindtap="call" data-phone="{{item.phone}}">
+    <view class="row" style="border:none">
+      <view class="row-main">
+        <view class="row-title">{{item.customer_name || item.name}}</view>
+        <view class="row-sub">服务到期：{{item.service_end || item.expire_at || '-'}} · 月费 ¥{{item.monthly_fee || 0}}</view>
+      </view>
+      <text class="tag tag-orange">代账</text>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!clients.length}}">暂无到期代账客户</view>
+</view>
