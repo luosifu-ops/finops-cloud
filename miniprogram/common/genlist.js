@@ -52,7 +52,7 @@ function createListPage(cfg) {
   const search = cfg.search || null
 
   Page({
-    data: { tab: '', list: [], tabs, search, kw: '', emptyText: cfg.emptyText || '暂无数据', error: '', meta: '', loading: false },
+    data: { tab: '', list: [], tabs, search, kw: '', emptyText: cfg.emptyText || '暂无数据', error: '', meta: '', loading: false, addForm: cfg.addForm || '', canAdd: !!cfg.addForm },
 
     onLoad(q) {
       if (q && cfg.fromQuery) cfg.fromQuery(this, q)
@@ -67,7 +67,13 @@ function createListPage(cfg) {
 
     tapItem(e) {
       const raw = this.data.list.find(x => x.id === e.currentTarget.dataset.id)
+      if (!raw) return
+      if (cfg.formPage) { wx.navigateTo({ url: cfg.formPage + '?id=' + raw.id }); return }
       if (cfg.onItemTap && raw) cfg.onItemTap(this, raw.raw)
+    },
+
+    goAdd() {
+      if (cfg.addForm) wx.navigateTo({ url: cfg.addForm })
     },
 
     load(done) {

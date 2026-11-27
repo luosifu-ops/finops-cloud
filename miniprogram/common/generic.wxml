@@ -19,4 +19,6 @@
   </view>
   <view class="empty" wx:if="{{!list.length && !error && !loading}}">{{emptyText}}</view>
   <view class="errbox" wx:if="{{error}}">加载失败：{{error}}（请下拉刷新或返回重进）</view>
+
+  <view wx:if="{{canAdd}}" bindtap="goAdd" style="position:fixed;right:40rpx;bottom:60rpx;width:120rpx;height:120rpx;border-radius:50%;background:var(--g-pink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:56rpx;font-weight:700;box-shadow:0 12rpx 30rpx rgba(255,92,138,.4);z-index:99">＋</view>
 </view>

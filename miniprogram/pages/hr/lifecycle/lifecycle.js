@@ -21,6 +21,15 @@ Page({
   data: { tab: 'regularizations', tabs: TABS.map(t => ({ key: t.key, label: t.label })), list: [], error: '', meta: '' },
   onShow() { this.load() },
   onPullDownRefresh() { this.load(() => wx.stopPullDownRefresh()) },
+  goApply(e) {
+    const map = {
+      regularization: '/pages/hr/regularizationForm/regularizationForm',
+      transfer: '/pages/hr/transferForm/transferForm',
+      resign: '/pages/hr/resignForm/resignForm'
+    }
+    wx.navigateTo({ url: map[e.currentTarget.dataset.t] || map.regularization })
+  },
+
   pick(e) { this.setData({ tab: e.currentTarget.dataset.k }, () => this.load()) },
   load(done) {
     const t = TABS.find(x => x.key === this.data.tab)

@@ -14,6 +14,8 @@ Page({
   onShow() { this.load() },
   onPullDownRefresh() { this.load(() => wx.stopPullDownRefresh()) },
 
+  goAi() { wx.navigateTo({ url: '/pages/dashboard/aiChat/aiChat' }) },
+
   load(done) {
     app.request('/dashboard/overview/')
       .then(r => {

@@ -127,6 +127,66 @@ class WeChatPayV2:
     def create_mweb(self, out_trade_no, body, total_fee):
         return self.unifiedorder(out_trade_no, body, total_fee, "MWEB")
 
+    def create_jsapi(self, out_trade_no, body, total_fee, openid):
+        """JSAPI 下单（小程序内 wx.requestPayment 用）。返回微信原始回包（含 prepay_id）。"""
+        params = {
+            "appid": self.app_id,
+            "mch_id": self.mch_id,
+            "nonce_str": _random_str(),
+            "body": body,
+            "out_trade_no": out_trade_no,
+            "total_fee": str(int(total_fee)),
+            "spbill_create_ip": self.spbill_create_ip,
+            "notify_url": self.notify_url,
+            "trade_type": "JSAPI",
+            "openid": openid,
+        }
+        params["sign"] = self._sign(params)
+
+        data = self._to_xml(params).encode("utf-8")
+        req = urllib.request.Request(
+            self.GATEWAY, data=data, method="POST",
+            headers={"Content-Type": "text/xml"},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            content = resp.read().decode("utf-8")
+        result = self._from_xml(content)
+
+        if result.get("return_code") != "SUCCESS":
+            raise WeChatPayError(result.get("return_msg") or "微信支付网关返回失败")
+        if result.get("result_code") != "SUCCESS":
+            raise WeChatPayError(
+                result.get("err_code_des") or result.get("err_code") or "统一下单失败"
+            )
+        self._verify_sign(result, self.api_key)
+        return result
+
+    def make_jsapi_pay_params(self, prepay_id):
+        """由 prepay_id 生成 wx.requestPayment 所需的支付参数（HMAC-SHA256 签名）。"""
+        pkg = f"prepay_id={prepay_id}"
+        nonce = _random_str()
+        ts = str(int(time.time()))
+        params = {
+            "appId": self.app_id,
+            "timeStamp": ts,
+            "nonceStr": nonce,
+            "package": pkg,
+            "signType": "HMAC-SHA256",
+        }
+        items = sorted((k, v) for k, v in params.items() if v not in (None, ""))
+        raw = "&".join(f"{k}={v}" for k, v in items)
+        raw += f"&key={self.api_key}"
+        pay_sign = hmac.new(
+            self.api_key.encode("utf-8"), raw.encode("utf-8"), hashlib.sha256
+        ).hexdigest().upper()
+        return {
+            "timeStamp": ts,
+            "nonceStr": nonce,
+            "package": pkg,
+            "signType": "HMAC-SHA256",
+            "paySign": pay_sign,
+        }
+
 
 def get_wechat_pay_config():
     """读取微信支付配置；未完整配置返回 None（调用方应回退演示模式）。"""

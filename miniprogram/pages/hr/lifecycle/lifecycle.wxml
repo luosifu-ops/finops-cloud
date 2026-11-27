@@ -1,4 +1,9 @@
 <view class="page-pad">
+  <view class="seg" style="margin-top:10rpx">
+    <view class="seg-item" bindtap="goApply" data-t="regularization">转正</view>
+    <view class="seg-item" bindtap="goApply" data-t="transfer">调动</view>
+    <view class="seg-item" bindtap="goApply" data-t="resign">离职</view>
+  </view>
   <view class="seg">
     <view class="seg-item {{tab===item.key?'seg-on':''}}" wx:for="{{tabs}}" wx:key="key" bindtap="pick" data-k="{{item.key}}">{{item.label}}</view>
   </view>

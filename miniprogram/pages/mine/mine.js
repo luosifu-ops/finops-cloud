@@ -4,6 +4,7 @@ const ROLE_MAP = { BOSS: '老板', MANAGER: '经理', HR: '人事', LEADER: '主
 const ALL_GROUPS = [
   { title: '经营驾驶舱', items: [
     { label: '经营看板', icon: '📊', color: 'var(--g-purple)', url: '/pages/dashboard/dashboard' },
+    { label: 'AI 经营助手', icon: '🤖', color: 'var(--g-blue)', url: '/pages/dashboard/aiChat/aiChat' },
     { label: '业绩核算', icon: '📈', color: 'var(--g-blue)', url: '/pages/dashboard/performance', perm: 'leader' },
     { label: '数据权限墙', icon: '🔐', color: 'var(--g-red)', url: '/pages/system/datawall', perm: 'boss' },
     { label: '关于我们', icon: '🏢', color: 'var(--g-green)', url: '/pages/dashboard/about', public: true }

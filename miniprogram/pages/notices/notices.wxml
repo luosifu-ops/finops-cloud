@@ -1,5 +1,6 @@
 <!-- 公告通知 -->
 <view class="page-pad">
+  <button class="btn btn-ghost" style="margin-bottom:10rpx" bindtap="goPublish">📢 发布公告（管理员）</button>
   <view class="hero">
     <view class="hero-title">公告通知</view>
     <view class="hero-sub">{{unread > 0 ? '您有 ' + unread + ' 条未读' : '已全部读完'}}</view>

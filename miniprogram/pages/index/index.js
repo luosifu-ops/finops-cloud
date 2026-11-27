@@ -31,6 +31,8 @@ Page({
   onShow() { this.load() },
   onPullDownRefresh() { this.load(() => wx.stopPullDownRefresh()) },
 
+  goAi() { wx.navigateTo({ url: '/pages/dashboard/aiChat/aiChat' }) },
+
   load(done) {
     this.setData({ error: '', meta: '请求中…' })
     const user = wx.getStorageSync('user') || {}

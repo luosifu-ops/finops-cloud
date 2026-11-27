@@ -1,5 +1,10 @@
 <!-- 经营看板 -->
 <view class="page-pad">
+  <view bindtap="goAi" style="display:flex;align-items:center;gap:12rpx;background:#fff;border-radius:999rpx;padding:18rpx 28rpx;margin-bottom:10rpx;box-shadow:0 6rpx 20rpx rgba(120,120,160,.1)">
+    <text style="font-size:36rpx">🤖</text>
+    <text style="font-size:28rpx;font-weight:600;flex:1">AI 经营助手</text>
+    <text style="color:#8A8FA3">›</text>
+  </view>
   <view class="hero">
     <view class="hero-title">经营看板</view>
     <view class="hero-sub">{{month || '本月'}} · 实时业绩与待办</view>

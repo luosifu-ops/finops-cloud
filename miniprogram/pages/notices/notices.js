@@ -6,6 +6,9 @@ Page({
   onShow() { this.load() },
   onPullDownRefresh() { this.load(() => wx.stopPullDownRefresh()) },
 
+
+  goPublish() { wx.navigateTo({ url: '/pages/notices/noticesForm/noticesForm' }) },
+
   load(done) {
     app.request('/notices/')
       .then(r => {

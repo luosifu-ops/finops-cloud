@@ -1,0 +1,34 @@
+<view class="page-pad">
+  <view class="errbox" wx:if="{{error}}">加载失败：{{error}}</view>
+  <block wx:if="{{d}}">
+    <view class="card">
+      <view class="section-title"><text class="bar"></text>{{d.company_name}}</view>
+      <view class="row-sub" style="margin-top:14rpx">编号 {{d.dept_label || ''}} · {{d.status_label || d.status || ''}}</view>
+      <view class="bd">
+        <view class="bd-col"><text class="bd-k">金额</text><text class="bd-v">¥{{d.amount || 0}}</text></view>
+        <view class="bd-col"><text class="bd-k">签订</text><text class="bd-v">{{d.signed_date || '-'}}</text></view>
+        <view class="bd-col"><text class="bd-k">签订人</text><text class="bd-v">{{d.signer_name || '-'}}</text></view>
+        <view class="bd-col"><text class="bd-k">服务期</text><text class="bd-v">{{d.service_period || '-'}}</text></view>
+        <view class="bd-col"><text class="bd-k">电话</text><text class="bd-v" bindtap="call">{{d.customer_phone || '-'}}</text></view>
+      </view>
+      <view class="row-sub" wx:if="{{d.service_content}}" style="margin-top:16rpx">服务内容：{{d.service_content}}</view>
+      <view class="row-sub" wx:if="{{d.recv_account}}" style="margin-top:10rpx">收款账户：{{d.recv_account}}</view>
+    </view>
+
+    <view class="card">
+      <view class="section-title"><text class="bar"></text>附件（{{files.length}}）</view>
+      <view class="row" wx:for="{{files}}" wx:key="id">
+        <view class="row-main" bindtap="openFile" data-url="{{item.file || item.url}}">
+          <view class="row-title">{{item.file_type_label || item.file_type || '附件'}} {{index + 1}}</view>
+          <view class="row-sub">{{item.file_name || item.file || ''}}</view>
+        </view>
+        <text class="tag tag-blue" bindtap="openFile" data-url="{{item.file || item.url}}">查看</text>
+        <text class="tag tag-gray" style="margin-left:14rpx" bindtap="delFile" data-fid="{{item.id}}">删除</text>
+      </view>
+      <view class="empty" wx:if="{{!files.length}}">暂无附件</view>
+      <button class="btn btn-blue btn-block" style="margin-top:20rpx" disabled="{{uploading}}" bindtap="pickFile">
+        {{uploading ? '上传中…' : '📎 上传附件（扫描件/收款截图/PDF）'}}
+      </button>
+    </view>
+  </block>
+</view>

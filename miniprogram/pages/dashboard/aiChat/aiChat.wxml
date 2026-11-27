@@ -1,0 +1,13 @@
+<scroll-view scroll-y scroll-into-view="{{_scrollTo}}" style="height:calc(100vh - 160rpx)">
+  <view class="page-pad">
+    <view class="metabar" wx:if="{{!messages.length}}">AI 经营助手 · 基于公司真实经营数据回答，例如：本月各部门业绩如何？哪个平台 ROI 最高？</view>
+    <view wx:for="{{messages}}" wx:key="index" id="msg-{{index + 1}}" style="margin:20rpx 0;display:flex;justify-content:{{item.role === 'user' ? 'flex-end' : 'flex-start'}}">
+      <view style="max-width:80%;padding:22rpx 28rpx;border-radius:22rpx;font-size:28rpx;line-height:1.6;{{item.role === 'user' ? 'background:var(--g-pink);color:#fff;border-bottom-right-radius:6rpx' : 'background:#fff;color:#2B2D42;border-bottom-left-radius:6rpx;box-shadow:0 6rpx 20rpx rgba(120,120,160,.1)'}}">{{item.text}}</view>
+    </view>
+    <view style="height:40rpx"></view>
+  </view>
+</scroll-view>
+<view style="position:fixed;bottom:0;left:0;right:0;background:#F7F8FC;padding:20rpx 24rpx;display:flex;gap:16rpx;align-items:center">
+  <input class="input" style="flex:1" placeholder="输入你的问题…" value="{{input}}" bindinput="onInput" bindconfirm="send" confirm-type="send" disabled="{{loading}}" />
+  <button class="btn btn-pink" style="width:160rpx;padding:18rpx 0;font-size:28rpx" disabled="{{loading}}" bindtap="send">发送</button>
+</view>

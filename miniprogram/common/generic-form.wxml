@@ -1,0 +1,35 @@
+<view class="page-pad">
+  <view class="card">
+    <view class="section-title"><text class="bar"></text>{{title}}</view>
+    <block wx:for="{{fields}}" wx:key="k" wx:for-index="idx" wx:for-item="f">
+      <view class="field">
+        <view class="field-label">{{f.label}}{{f.required ? ' *' : ''}}</view>
+
+        <textarea wx:if="{{f.type === 'textarea'}}" class="input" value="{{f.value}}"
+          placeholder="{{f.placeholder || '请输入' + f.label}}"
+          bindinput="onInput" data-idx="{{idx}}" auto-height />
+
+        <picker wx:elif="{{f.type === 'date' || f.type === 'dict' || f.type === 'picker'}}"
+          mode="{{f.type === 'date' ? 'date' : 'selector'}}"
+          range="{{f.type === 'date' ? [] : f.options}}"
+          range-key="label"
+          disabled="{{f.type !== 'date' && f.dictLoading}}"
+          bindchange="{{f.type === 'date' ? 'onDate' : 'onPicker'}}"
+          data-idx="{{idx}}">
+          <view class="input" style="color:{{f.value ? 'inherit' : '#B8BCC9'}}">
+            {{f.type === 'date' ? (f.value || '选择日期') :
+              (f.pickerIndex >= 0 ? f.options[f.pickerIndex].label : (f.dictLoading ? '选项加载中…' : '请选择' + f.label))}}
+          </view>
+        </picker>
+
+        <input wx:else class="input" type="{{f.type === 'number' ? 'digit' : 'text'}}"
+          value="{{f.value}}" placeholder="{{f.placeholder || '请输入' + f.label}}"
+          bindinput="onInput" data-idx="{{idx}}" />
+      </view>
+    </block>
+
+    <button class="btn btn-pink btn-block" disabled="{{submitting}}" bindtap="submit">
+      {{submitting ? '提交中…' : (mode === 'edit' ? '保存修改' : '提交')}}
+    </button>
+  </view>
+</view>

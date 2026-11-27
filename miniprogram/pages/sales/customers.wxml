@@ -1,4 +1,5 @@
 <view class="page-pad">
+  <button class="btn btn-ghost" style="margin-bottom:10rpx" bindtap="goAddCustomer">＋ 新增客户</button>
   <view class="metabar" wx:if="{{meta}}">{{meta}}</view>
   <view wx:if="{{tabs.length}}" class="seg">
     <view class="seg-item {{tab===item.value?'seg-on':''}}" wx:for="{{tabs}}" wx:key="value" bindtap="filter" data-v="{{item.value}}">{{item.label}}</view>

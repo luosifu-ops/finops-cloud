@@ -37,6 +37,8 @@ Page({
     wx.navigateTo({ url: '/pages/sales/customerDetail?id=' + id })
   },
 
+  goAddCustomer() { wx.navigateTo({ url: '/pages/sales/customersForm/customersForm' }) },
+
   load(done) {
     this.setData({ error: '', meta: '请求中…' })
     let url = ENDPOINT + '?page_size=' + PAGE_SIZE

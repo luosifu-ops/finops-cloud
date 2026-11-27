@@ -122,6 +122,27 @@ class PayView(APIView):
                 "reason": "未配置微信支付商户凭证，已回退演示支付页",
             })
 
+        # 小程序内 JSAPI 支付：请求带 jsapi:true 且用户已绑定小程序 openid 时，
+        # 直接返回 wx.requestPayment 支付参数，小程序内一键拉起收银台。
+        if request.data.get("jsapi") and request.user.openid:
+            try:
+                client = WeChatPayV2(
+                    app_id=cfg["APP_ID"], mch_id=cfg["MCH_ID"], api_key=cfg["API_KEY"],
+                    notify_url=f"{origin}/api/membership/pay/notify/",
+                    spbill_create_ip=request.META.get("REMOTE_ADDR", "127.0.0.1"),
+                )
+                ts = int(time.time())
+                order = client.create_jsapi(f"FP{sub.id}J{ts}", body, total_fee, request.user.openid)
+                pay_params = client.make_jsapi_pay_params(order["prepay_id"])
+                return Response({
+                    "mode": "jsapi", "pay_params": pay_params,
+                    "out_trade_no": f"FP{sub.id}J{ts}", "amount": total_fee / 100,
+                })
+            except WeChatPayError as e:
+                return Response({"mode": "demo", "pay_url": demo_pay_url, "reason": f"微信支付调用失败：{e}"})
+            except Exception as e:  # noqa
+                return Response({"mode": "demo", "pay_url": demo_pay_url, "reason": f"微信支付暂不可用：{e}"})
+
         try:
             client = WeChatPayV2(
                 app_id=cfg["APP_ID"], mch_id=cfg["MCH_ID"], api_key=cfg["API_KEY"],
