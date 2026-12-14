@@ -1,26 +1,32 @@
 <template>
   <div class="growth-page">
-    <!-- 顶部指标条 -->
+    <!-- 顶部指标条（2026-12-01 Boss 指示：新增「线索总量」不受筛选影响） -->
     <el-row :gutter="16" class="stat-row">
-      <el-col :span="6">
+      <el-col :span="4">
+        <el-card shadow="never" class="mini-card">
+          <div class="mini-label">线索总量</div>
+          <div class="mini-value">{{ grandTotal }}</div>
+        </el-card>
+      </el-col>
+      <el-col :span="5">
         <el-card shadow="never" class="mini-card">
           <div class="mini-label">我的录入</div>
           <div class="mini-value">{{ total }}</div>
         </el-card>
       </el-col>
-      <el-col :span="6">
+      <el-col :span="5">
         <el-card shadow="never" class="mini-card">
           <div class="mini-label">待承接（公海）</div>
           <div class="mini-value warn">{{ poolWaiting }}</div>
         </el-card>
       </el-col>
-      <el-col :span="6">
+      <el-col :span="5">
         <el-card shadow="never" class="mini-card">
           <div class="mini-label">已成交（0阶段）</div>
           <div class="mini-value ok">{{ dealCount }}</div>
         </el-card>
       </el-col>
-      <el-col :span="6">
+      <el-col :span="5">
         <el-card shadow="never" class="mini-card">
           <div class="mini-label">我的角色</div>
           <div class="mini-value small">{{ roleLabel }}</div>
@@ -45,8 +51,24 @@
         </div>
       </template>
 
+      <!-- 2026-12-01 Boss 指示：各平台数据来源快捷筛选（标签显示该平台线索量，点击筛选 / 再点取消） -->
+      <div v-if="platformStats.length" class="source-strip">
+        <span class="strip-label">数据来源</span>
+        <el-tag v-for="p in platformStats" :key="p.key" class="source-tag"
+          :type="filters.channel === p.id ? 'primary' : 'info'"
+          :effect="filters.channel === p.id ? 'dark' : 'plain'"
+          @click="togglePlatform(p.id)">
+          {{ p.name }} · {{ p.count }}
+        </el-tag>
+      </div>
+
       <!-- 筛选 -->
       <el-form :inline="true" size="default" class="filter-bar">
+        <!-- 2026-12-14 Boss 指示：客户名/电话关键词搜索——公海待承接量大时免逐条翻找，输完回车或点查询即可定位线索 -->
+        <el-form-item label="客户/电话">
+          <el-input v-model="filters.q" placeholder="输入客户姓名或电话号码" clearable
+            style="width:220px" :prefix-icon="Search" @keyup.enter="loadData" @clear="loadData" />
+        </el-form-item>
         <!-- 2026-11-03 Boss 指示：承接状态筛选（待承接 / 已承接） -->
         <el-form-item label="承接状态">
           <el-select v-model="filters.closing" placeholder="全部" clearable style="width:120px">
@@ -431,6 +453,7 @@
 <script setup>
 import { ref, reactive, onMounted, onBeforeUnmount, computed, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Search } from '@element-plus/icons-vue'
 import { useRouter, useRoute } from 'vue-router'
 import { growthApi } from '@/api/growth'
 import { orgApi } from '@/api'
@@ -447,10 +470,39 @@ const submitting = ref(false)
 const total = ref(0)
 const poolWaiting = ref(0)
 const roleLabel = ref('未配置')
+// 2026-12-01 Boss 指示：线索总量（全库总数，不受筛选影响）+ 各平台数据来源统计
+const grandTotal = ref(0)
+const platformStats = ref([])
+
+function computePlatformStats(rows) {
+  const nameOf = (row) => {
+    const ch = channels.value.find((c) => c.id === row.channel)
+    return (ch && ch.name) || row.channel_name || '未知来源'
+  }
+  const m = new Map()
+  for (const r of rows) {
+    const key = r.channel ?? nameOf(r)
+    if (!m.has(key)) m.set(key, { key: String(key), id: r.channel ?? null, name: nameOf(r), count: 0 })
+    m.get(key).count += 1
+  }
+  return [...m.values()].sort((a, b) => b.count - a.count)
+}
+
+function hasActiveFilters() {
+  return !!(filters.q || filters.channel || filters.stage || filters.closing
+    || (filters.creators && filters.creators.length)
+    || (filters.dateRange && filters.dateRange.length === 2))
+}
+
+function togglePlatform(id) {
+  filters.channel = filters.channel === id ? '' : id
+  loadData()
+}
 
 // 2026-11-09 Boss 指示：录入人多选筛选（creators 为 id 数组，后端 in 过滤）
 // 2026-11-23 Boss 指示（服务器侧）：按录入日期区间筛选（dateRange）
-const filters = reactive({ channel: '', stage: '', closing: '', creators: [], dateRange: [] })
+// 2026-12-14 Boss 指示：客户名/电话关键词搜索（q → 后端 DRF search，覆盖 lead__name/lead__phone/contact_value/source_account_no）
+const filters = reactive({ q: '', channel: '', stage: '', closing: '', creators: [], dateRange: [] })
 const creatorUsers = ref([])
 
 async function loadCreatorUsers() {
@@ -463,9 +515,10 @@ async function loadCreatorUsers() {
         id: u.id,
         name: u.display_name || u.first_name || u.username,
       }))
-  } catch (e) { /* 拦截器已提示 */ }
+  } catch (e) { console.error('[Finops] 操作失败(拦截器已提示):', e); /* 拦截器已提示 */ }
 }
 function resetFilters() {
+  filters.q = ''
   filters.channel = ''
   filters.stage = ''
   filters.closing = ''
@@ -516,7 +569,7 @@ async function submitBulkAssign() {
     bulkVisible.value = false
     selected.value = []
     loadData()
-  } catch (e) { /* 拦截器已提示 */ } finally { bulkAssigning.value = false }
+  } catch (e) { console.error('[Finops] 操作失败(拦截器已提示):', e); /* 拦截器已提示 */ } finally { bulkAssigning.value = false }
 }
 
 const form = reactive({
@@ -562,7 +615,7 @@ async function loadChannels() {
   try {
     const res = await growthApi.channels()
     channels.value = Array.isArray(res) ? res : (res.results || [])
-  } catch (e) { /* 拦截器已提示 */ }
+  } catch (e) { console.error('[Finops] 操作失败(拦截器已提示):', e); /* 拦截器已提示 */ }
 }
 
 async function loadData() {
@@ -572,6 +625,8 @@ async function loadData() {
   loading.value = true
   try {
     const params = {}
+    // 2026-12-14 Boss 指示：客户名/电话关键词搜索（后端 search_fields 已覆盖客户名/电话/联系方式/来源账号）
+    if (filters.q && filters.q.trim()) params.search = filters.q.trim()
     if (filters.channel) params.channel = filters.channel
     if (filters.stage) params.stage = filters.stage
     if (filters.closing) params.closing = filters.closing
@@ -586,6 +641,16 @@ async function loadData() {
     const res = await growthApi.allLeads(params)
     list.value = res.results || []
     total.value = res.count ?? list.value.length
+    // 2026-12-01 Boss 指示：无筛选时本地全量列表即总盘；有筛选时轻量请求第 1 页拿全库 count
+    if (!hasActiveFilters()) {
+      platformStats.value = computePlatformStats(list.value)
+      grandTotal.value = total.value
+    } else {
+      try {
+        const g = await growthApi.leads({ page: 1 })
+        grandTotal.value = g?.count ?? grandTotal.value
+      } catch (e) { console.error('[Finops] 操作失败(总量取不到时保持原值):', e); /* 总量取不到时保持原值 */ }
+    }
     const p = await growthApi.statsPool()
     poolWaiting.value = p.waiting || 0
   } finally {
@@ -600,7 +665,7 @@ async function loadRole() {
     roleCanViewAll.value = !!r.can_view_all
     roleCanAssign.value = !!r.can_assign_leads || store.canAssignLeads
     roleLabel.value = r.has_role ? r.role_label : (r.can_view_all ? '超级总账号' : '未配置')
-  } catch (e) { /* ignore */ }
+  } catch (e) { console.error('[Finops] 操作失败(ignore):', e); /* ignore */ }
 }
 
 /**
@@ -642,7 +707,7 @@ async function loadAssignUsers() {
         .map((r) => ({ id: r.user, name: r.user_name, dept: '运营部' }))
       roleCloser = rows2.filter((r) => r.role === 'CLOSER')
         .map((r) => ({ id: r.user, name: r.user_name, dept: '电销部' }))
-    } catch (e) { /* 非管理层 403，忽略 */ }
+    } catch (e) { console.error('[Finops] 操作失败(非管理层 403，忽略):', e); /* 非管理层 403，忽略 */ }
 
     const isOps = (d) => (d || '').includes('运营')
     const isCloser = (d) => {
@@ -731,7 +796,7 @@ async function clearStage() {
     ElMessage.success('已取消标记')
     stageVisible.value = false
     loadData()
-  } catch (e) { /* 拦截器已提示 */ }
+  } catch (e) { console.error('[Finops] 操作失败(拦截器已提示):', e); /* 拦截器已提示 */ }
 }
 
 async function openFlows(row) {
@@ -777,7 +842,7 @@ async function submitEdit() {
     ElMessage.success(r?.detail || '已保存修改')
     editVisible.value = false
     loadData()
-  } catch (e) { /* 拦截器已提示 */ } finally {
+  } catch (e) { console.error('[Finops] 操作失败(拦截器已提示):', e); /* 拦截器已提示 */ } finally {
     editing.value = false
   }
 }
@@ -793,7 +858,7 @@ async function removeLead(row) {
     await growthApi.deleteLead(row.id)
     ElMessage.success('已删除')
     loadData()
-  } catch (e) { /* 拦截器已提示 */ }
+  } catch (e) { console.error('[Finops] 操作失败(拦截器已提示):', e); /* 拦截器已提示 */ }
 }
 
 function openAssign(row) {
@@ -820,7 +885,7 @@ async function submitAssign() {
     ElMessage.success('已分配，线索已移出公海并留痕')
     assignVisible.value = false
     loadData()
-  } catch (e) { /* 拦截器已提示 */ } finally {
+  } catch (e) { console.error('[Finops] 操作失败(拦截器已提示):', e); /* 拦截器已提示 */ } finally {
     assigning.value = false
   }
 }
@@ -948,6 +1013,11 @@ onBeforeUnmount(stopPolling)
 .main-card { margin-top: 4px; }
 .card-header { display: flex; justify-content: space-between; align-items: center; }
 .filter-bar { margin-bottom: 8px; }
+/* 2026-12-01 数据来源快捷筛选条 */
+.source-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.strip-label { font-size: 13px; color: #909399; }
+.source-tag { cursor: pointer; user-select: none; }
+.mini-value.grand { color: #409eff; }
 .form-tip { font-size: 12px; color: #909399; line-height: 1.3; margin-top: 2px; }
 .muted { color: #909399; }
 .opt-dept { float: right; color: #a8abb2; font-size: 12px; }
